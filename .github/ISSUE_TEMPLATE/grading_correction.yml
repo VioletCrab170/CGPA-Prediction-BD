@@ -1,0 +1,38 @@
+name: Wrong or missing grading scale
+description: A university is missing, or its grades, points or retake rule are wrong
+labels: [data]
+body:
+  - type: input
+    id: university
+    attributes:
+      label: University
+      placeholder: e.g. Green University of Bangladesh
+    validations:
+      required: true
+  - type: textarea
+    id: table
+    attributes:
+      label: Correct grading table
+      description: One row per grade, highest first. Letter, minimum %, grade point.
+      placeholder: |
+        A+  80  4.00
+        A   75  3.75
+        ...
+        F    0  0.00
+    validations:
+      required: true
+  - type: dropdown
+    id: retake
+    attributes:
+      label: Retake rule
+      options:
+        - The new grade replaces the old one
+        - Both attempts count
+        - Not sure
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: Link to the university's regulations, registrar page or handbook.
+    validations:
+      required: true

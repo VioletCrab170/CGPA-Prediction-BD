@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work or crashes
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options: [Free (ads), Pro (no ads)]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: e.g. Redmi Note 14, Android 15
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings → About
+      placeholder: e.g. 1.0.0
+  - type: textarea
+    id: log
+    attributes:
+      label: Crash log (optional)
+      description: Output of `adb logcat -b crash` if you have it.
+      render: text

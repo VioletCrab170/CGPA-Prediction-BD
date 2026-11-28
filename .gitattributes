@@ -1,0 +1,22 @@
+# Normalise line endings: LF in the repo, native on checkout.
+* text=auto eol=lf
+
+# Windows scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.jar binary
+*.ttf binary
+*.otf binary
+*.jks binary
+*.keystore binary
+
+# Keep generated lock files out of diffs and language stats.
+pubspec.lock linguist-generated=true -diff

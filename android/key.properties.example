@@ -1,0 +1,5 @@
+# Copy to android/key.properties (git-ignored) and fill in. See docs/RELEASE.md.
+storeFile=C:/Users/you/keys/cgpa-predictor-upload.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

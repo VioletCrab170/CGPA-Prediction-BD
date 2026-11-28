@@ -1,0 +1,42 @@
+{
+  "version": "2026-11-13",
+  "schemes": {
+    "uiu": { "label": "UIU scale", "grades": [["A",90,4.0],["A-",86,3.67],["B+",82,3.33],["B",78,3.0],["B-",74,2.67],["C+",70,2.33],["C",66,2.0],["C-",62,1.67],["D+",58,1.33],["D",55,1.0],["F",0,0.0]] },
+    "ugc": { "label": "UGC uniform", "grades": [["A+",80,4.0],["A",75,3.75],["A-",70,3.5],["B+",65,3.25],["B",60,3.0],["B-",55,2.75],["C+",50,2.5],["C",45,2.25],["D",40,2.0],["F",0,0.0]] },
+    "nsu": { "label": "NSU scale", "grades": [["A",93,4.0],["A-",90,3.7],["B+",87,3.3],["B",83,3.0],["B-",80,2.7],["C+",77,2.3],["C",73,2.0],["C-",70,1.7],["D+",67,1.3],["D",60,1.0],["F",0,0.0]] },
+    "bracu": { "label": "BRACU scale", "grades": [["A+",97,4.0],["A",90,4.0],["A-",85,3.7],["B+",80,3.3],["B",75,3.0],["B-",70,2.7],["C+",65,2.3],["C",60,2.0],["C-",57,1.7],["D+",55,1.3],["D",52,1.0],["D-",50,0.7],["F",0,0.0]] },
+    "iub": { "label": "IUB scale", "grades": [["A",90,4.0],["A-",85,3.7],["B+",80,3.3],["B",75,3.0],["B-",70,2.7],["C+",65,2.3],["C",60,2.0],["C-",55,1.7],["D+",50,1.3],["D",45,1.0],["F",0,0.0]] },
+    "aiub": { "label": "AIUB v3 scale", "grades": [["A+",90,4.0],["A",85,3.75],["B+",80,3.5],["B",75,3.25],["C+",70,3.0],["C",65,2.75],["D+",60,2.5],["D",50,2.25],["F",0,0.0]] },
+    "edu": { "label": "EDU scale", "grades": [["A",93,4.0],["A-",89,3.7],["B+",86,3.3],["B",82,3.0],["B-",79,2.7],["C+",75,2.3],["C",72,2.0],["C-",69,1.7],["D+",65,1.3],["D",60,1.0],["F",0,0.0]] },
+    "na": { "label": "US-style 4.0", "grades": [["A",93,4.0],["A-",90,3.7],["B+",87,3.3],["B",83,3.0],["B-",80,2.7],["C+",77,2.3],["C",73,2.0],["C-",70,1.7],["D+",67,1.3],["D",60,1.0],["F",0,0.0]] }
+  },
+  "universities": [
+    {"id":"uiu","name":"United International University","short":"UIU","scheme":"uiu","retake":"replace","color":"#F68B1F","colorSource":"uiu.ac.bd","verified":false},
+    {"id":"bracu","name":"BRAC University","short":"BRACU","scheme":"bracu","retake":"replace","color":"#253494","colorSource":"official","verified":false},
+    {"id":"ewu","name":"East West University","short":"EWU","scheme":"ugc","retake":"replace","color":"#307AD5","colorSource":"ewubd.edu","verified":true},
+    {"id":"nsu","name":"North South University","short":"NSU","scheme":"nsu","retake":"replace","color":"#1F3C88","colorSource":"approximate","verified":false},
+    {"id":"aiub","name":"American International University-Bangladesh","short":"AIUB","scheme":"aiub","retake":"replace","color":"#0D62BD","colorSource":"aiub.edu","verified":true},
+    {"id":"diu","name":"Daffodil International University","short":"DIU","scheme":"ugc","retake":"replace","color":"#034EA2","colorSource":"daffodilvarsity.edu.bd","verified":true},
+    {"id":"iub","name":"Independent University, Bangladesh","short":"IUB","scheme":"iub","retake":"replace","color":"#00587A","colorSource":"approximate","verified":false},
+    {"id":"edu","name":"East Delta University","short":"EDU","scheme":"edu","retake":"replace","color":"#1A4D8F","colorSource":"approximate","verified":false},
+    {"id":"uap","name":"University of Asia Pacific","short":"UAP","scheme":"ugc","retake":"replace","color":"#1B3A6B","colorSource":"approximate","verified":true},
+    {"id":"aust","name":"Ahsanullah University of Science and Technology","short":"AUST","scheme":"ugc","retake":"replace","color":"#0E4D92","colorSource":"approximate","verified":false},
+    {"id":"bubt","name":"Bangladesh University of Business and Technology","short":"BUBT","scheme":"ugc","retake":"replace","color":"#0A5C36","colorSource":"approximate","verified":false},
+    {"id":"green","name":"Green University of Bangladesh","short":"GUB","scheme":"ugc","retake":"replace","color":"#2E7D32","colorSource":"approximate","verified":false},
+    {"id":"seu","name":"Southeast University","short":"SEU","scheme":"ugc","retake":"replace","color":"#004B87","colorSource":"approximate","verified":false},
+    {"id":"du","name":"University of Dhaka","short":"DU","scheme":"ugc","retake":"replace","color":"#002147","colorSource":"du.ac.bd","verified":true},
+    {"id":"buet","name":"Bangladesh University of Engineering and Technology","short":"BUET","scheme":"ugc","retake":"replace","color":"#A3122E","colorSource":"approximate","verified":true},
+    {"id":"ru","name":"University of Rajshahi","short":"RU","scheme":"ugc","retake":"replace","color":"#7B1F2B","colorSource":"approximate","verified":true},
+    {"id":"cu","name":"University of Chittagong","short":"CU","scheme":"ugc","retake":"replace","color":"#1F5F3B","colorSource":"approximate","verified":true},
+    {"id":"ju","name":"Jahangirnagar University","short":"JU","scheme":"ugc","retake":"replace","color":"#4E7D2A","colorSource":"approximate","verified":true},
+    {"id":"sust","name":"Shahjalal University of Science and Technology","short":"SUST","scheme":"ugc","retake":"replace","color":"#8C1C13","colorSource":"approximate","verified":true},
+    {"id":"kuet","name":"Khulna University of Engineering & Technology","short":"KUET","scheme":"ugc","retake":"replace","color":"#1C4E80","colorSource":"approximate","verified":true},
+    {"id":"ruet","name":"Rajshahi University of Engineering & Technology","short":"RUET","scheme":"ugc","retake":"replace","color":"#6A1B9A","colorSource":"approximate","verified":true},
+    {"id":"cuet","name":"Chittagong University of Engineering & Technology","short":"CUET","scheme":"ugc","retake":"replace","color":"#00695C","colorSource":"approximate","verified":true},
+    {"id":"ku","name":"Khulna University","short":"KU","scheme":"ugc","retake":"replace","color":"#2F5D8A","colorSource":"approximate","verified":true},
+    {"id":"iut","name":"Islamic University of Technology","short":"IUT","scheme":"ugc","retake":"replace","color":"#006837","colorSource":"approximate","verified":true},
+    {"id":"bup","name":"Bangladesh University of Professionals","short":"BUP","scheme":"ugc","retake":"replace","color":"#003366","colorSource":"approximate","verified":true},
+    {"id":"mist","name":"Military Institute of Science and Technology","short":"MIST","scheme":"ugc","retake":"replace","color":"#4B5320","colorSource":"approximate","verified":true},
+    {"id":"nu","name":"National University","short":"NU","scheme":"ugc","retake":"replace","color":"#0B7A4B","colorSource":"approximate","verified":true}
+  ]
+}

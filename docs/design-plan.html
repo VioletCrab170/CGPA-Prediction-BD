@@ -1,0 +1,653 @@
+<title>CGPA Predictor BD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Hind+Siliguri:wght@500;600&display=swap">
+<style>
+/* Layout: quiet neutral document; the only color is the selected university's seed, shared by the page accent and the live phone preview. */
+:root{
+  --seed:#F68B1F;
+  --bg:#FAFAFA; --s1:#F2F2F3; --s2:#E9E9EB; --fg:#141518; --fg2:#5E6068; --line:#E2E2E5;
+  --accent:color-mix(in oklab,var(--seed) 78%,#000);
+  --warn:#8A5A00; --warn-bg:#FFF0D1; --ok:#1F6B45; --ok-bg:#DDF3E6;
+  --f-ui:"Plus Jakarta Sans",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace; --f-bn:"Hind Siliguri",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1012; --s1:#18191C; --s2:#222327; --fg:#ECECEE; --fg2:#9EA0A8; --line:#2A2B30;
+  --accent:color-mix(in oklab,var(--seed) 62%,#fff); --warn:#FFC86B; --warn-bg:#3A2A08; --ok:#7FD8A6; --ok-bg:#12301F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1012; --s1:#18191C; --s2:#222327; --fg:#ECECEE; --fg2:#9EA0A8; --line:#2A2B30;
+  --accent:color-mix(in oklab,var(--seed) 62%,#fff); --warn:#FFC86B; --warn-bg:#3A2A08; --ok:#7FD8A6; --ok-bg:#12301F; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;transition:background .3s}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 96px;display:flex;flex-direction:column;gap:72px}
+h1,h2,h3{font-family:var(--f-ui);text-wrap:balance;line-height:1.15;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(2.2rem,5.5vw,3.4rem);font-weight:800}
+h2{font-size:1.65rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0;max-width:66ch}
+.eyebrow{font-family:var(--f-ui);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.muted{color:var(--fg2)}
+section{display:flex;flex-direction:column;gap:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brandmark{display:flex;align-items:center;gap:10px;font-family:var(--f-ui);font-weight:700}
+.brandmark i{width:14px;height:14px;border-radius:50%;background:var(--seed);display:block;transition:background .4s}
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--s1);border-radius:99px;padding:4px;gap:2px}
+.seg button{font:500 .85rem var(--f-ui);border:0;background:none;color:var(--fg2);padding:7px 14px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.hero{display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--s1);border-radius:99px;padding:5px 12px;font-size:.82rem;color:var(--fg2);font-family:var(--f-ui);font-weight:500}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-ui);font-weight:600;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;font-family:var(--f-ui)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card ul{margin:0;padding-left:18px}
+.card .k{font-family:var(--f-ui);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2)}
+.code{background:var(--s1);border-radius:16px;padding:16px 18px;font-family:var(--f-mono);font-size:.8rem;overflow-x:auto;white-space:pre;line-height:1.65;margin:0}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:48px;align-items:start}
+@media (max-width:880px){.demo{grid-template-columns:1fr}.phone{margin:0 auto}}
+.try{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.try li{display:grid;grid-template-columns:22px 1fr;gap:10px}
+.try li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--seed);margin-top:9px;justify-self:center}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.wk{font-family:var(--f-ui);font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.spec td:first-child{font-family:var(--f-ui);font-weight:600;white-space:nowrap}
+
+/* ================= PHONE (app tokens derived from --seed) ================= */
+.phone{--a-bg:color-mix(in oklab,var(--seed) 3%,#FCFCFD);--a-s1:color-mix(in oklab,var(--seed) 5%,#F4F4F6);--a-s2:color-mix(in oklab,var(--seed) 9%,#ECECEF);
+  --a-fg:#15161A;--a-fg2:#62646C;--a-line:color-mix(in oklab,var(--seed) 8%,#E3E3E7);
+  --a-p:var(--pL);--a-onp:var(--onpL);--a-pc:color-mix(in oklab,var(--seed) 16%,#fff);--a-onpc:color-mix(in oklab,var(--seed) 55%,#000);
+  --a-err:#C4332B;
+  width:100%;max-width:384px;height:780px;border-radius:46px;border:9px solid #0E0F11;background:var(--a-bg);color:var(--a-fg);
+  font-family:var(--f-ui);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);transition:background .35s,color .35s}
+.phone.dark{--a-bg:color-mix(in oklab,var(--seed) 4%,#0F1012);--a-s1:color-mix(in oklab,var(--seed) 6%,#191A1D);--a-s2:color-mix(in oklab,var(--seed) 9%,#232428);
+  --a-fg:#EDEDF0;--a-fg2:#9C9EA6;--a-line:color-mix(in oklab,var(--seed) 8%,#2A2B2F);
+  --a-p:var(--pD);--a-onp:var(--onpD);--a-pc:color-mix(in oklab,var(--seed) 26%,#121316);--a-onpc:color-mix(in oklab,var(--seed) 35%,#fff);--a-err:#FF8A80}
+.phone *{box-sizing:border-box}
+.ph-status{display:flex;justify-content:space-between;padding:12px 26px 2px;font-size:.72rem;font-weight:600}
+.ph-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 8px 14px;gap:8px}
+.ph-title{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;padding-left:4px}
+.uni-pill{display:flex;align-items:center;gap:8px;background:var(--a-s1);border:0;border-radius:99px;padding:7px 12px 7px 9px;color:var(--a-fg);font:600 .88rem var(--f-ui);cursor:pointer;min-width:0}
+.uni-pill .dot{width:18px;height:18px;border-radius:50%;background:var(--seed);flex:none;box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--seed) 60%,#fff)}
+.uni-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--a-fg);display:grid;place-items:center;cursor:pointer;flex:none}
+.ic:hover{background:var(--a-s1)}
+.ic svg,.nav svg,.uni-pill svg,.row-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.screen{flex:1;overflow-y:auto;padding:4px 16px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.res{background:var(--a-pc);color:var(--a-onpc);border-radius:28px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:6px;transition:background .35s,color .35s}
+.res .lbl{font-size:.78rem;font-weight:600;opacity:.8}
+.res .big{font-size:3.6rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.res .sub{display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem;font-weight:600}
+.res .sub b{background:color-mix(in oklab,var(--a-onpc) 10%,transparent);padding:3px 9px;border-radius:99px;font-weight:600}
+.track{height:6px;border-radius:99px;background:color-mix(in oklab,var(--a-onpc) 12%,transparent);overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:var(--a-p);border-radius:99px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:700;color:var(--a-fg2);padding:0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* minimal text field: label above, soft fill, no underline, ring on focus */
+.tf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tf label{font-size:.72rem;font-weight:600;color:var(--a-fg2);padding-left:4px}
+.tf input{font:600 1.05rem var(--f-ui);color:var(--a-fg);background:var(--a-s1);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;width:100%;transition:border-color .15s,background .15s;font-variant-numeric:tabular-nums}
+.tf input:focus{outline:none;border-color:var(--a-p);background:var(--a-bg)}
+.tf input.err{border-color:var(--a-err)}
+.tf .hint{font-size:.68rem;color:var(--a-err);padding-left:4px;min-height:0}
+/* course card */
+.cc{background:var(--a-s1);border-radius:22px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.cc-top{display:flex;align-items:center;gap:6px}
+.cc-name{flex:1;min-width:0;font:700 .98rem var(--f-ui);color:var(--a-fg);background:none;border:0;padding:4px 2px;border-radius:8px}
+.cc-name:focus{outline:none;background:var(--a-bg)}
+.step{display:flex;align-items:center;background:var(--a-bg);border-radius:99px;flex:none}
+.step button{width:30px;height:30px;border:0;background:none;color:var(--a-fg2);font:600 1rem var(--f-ui);cursor:pointer;border-radius:50%}
+.step span{font-size:.8rem;font-weight:700;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.x{width:30px;height:30px;border:0;background:none;color:var(--a-fg2);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.gr::-webkit-scrollbar{display:none}
+.g{flex:none;min-width:42px;height:34px;padding:0 10px;border-radius:12px;border:0;background:var(--a-bg);color:var(--a-fg);font:700 .82rem var(--f-ui);cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.g:active{transform:scale(.94)}
+.g[aria-checked="true"]{background:var(--a-p);color:var(--a-onp)}
+.g.sm{height:28px;min-width:36px;font-size:.74rem;border-radius:10px}
+.cc-foot{display:flex;align-items:center;gap:8px;min-width:0}
+.tog{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--a-fg2);font:600 .76rem var(--f-ui);cursor:pointer;padding:4px 2px;flex:none}
+.tog i{width:30px;height:18px;border-radius:99px;background:var(--a-s2);position:relative;transition:background .2s;border:1.5px solid var(--a-line)}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--a-fg2);transition:transform .2s,background .2s}
+.tog[aria-pressed="true"]{color:var(--a-fg)}
+.tog[aria-pressed="true"] i{background:var(--a-p);border-color:var(--a-p)}
+.tog[aria-pressed="true"] i::after{transform:translateX(12px);background:var(--a-onp)}
+.btn{font:700 .92rem var(--f-ui);border:0;border-radius:99px;height:50px;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn.fill{background:var(--a-p);color:var(--a-onp)}
+.btn.soft{background:var(--a-s1);color:var(--a-fg)}
+.btn.ghost{background:none;color:var(--a-p);height:40px;width:auto;padding:0 6px}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ad{height:54px;margin:0 12px 6px;border-radius:14px;border:1px dashed var(--a-line);display:grid;place-items:center;font-size:.64rem;letter-spacing:.14em;color:var(--a-fg2);font-weight:600;flex:none}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px 16px;flex:none}
+.nav button{border:0;background:none;color:var(--a-fg2);font:600 .7rem var(--f-ui);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px}
+.nav button i{width:58px;height:30px;border-radius:99px;display:grid;place-items:center;transition:background .2s}
+.nav button[aria-current="page"]{color:var(--a-fg)}
+.nav button[aria-current="page"] i{background:var(--a-pc);color:var(--a-onpc)}
+/* sheet + editor overlays */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--a-bg);width:100%;max-height:86%;border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:10px 16px 18px;gap:12px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}*{transition:none!important}}
+.grab{width:36px;height:4px;border-radius:99px;background:var(--a-line);margin:0 auto 4px}
+.search{display:flex;align-items:center;gap:8px;background:var(--a-s1);border-radius:99px;padding:0 14px;height:46px}
+.search svg{width:18px;height:18px;fill:none;stroke:var(--a-fg2);stroke-width:2;stroke-linecap:round}
+.search input{flex:1;min-width:0;border:0;background:none;font:500 .92rem var(--f-ui);color:var(--a-fg)}
+.search input:focus{outline:none}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;scrollbar-width:none}
+.urow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;cursor:pointer;border:0;background:none;color:var(--a-fg);text-align:left;font-family:var(--f-ui);width:100%}
+.urow:hover{background:var(--a-s1)}
+.urow[aria-selected="true"]{background:var(--a-s1)}
+.urow .dot{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:.6rem;font-weight:800}
+.urow .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.urow .nm b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .nm small{font-size:.72rem;color:var(--a-fg2)}
+.row-ic{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--a-fg2);display:grid;place-items:center;cursor:pointer;flex:none}
+.row-ic svg{width:16px;height:16px}
+.listh{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-fg2);padding:10px 10px 4px}
+.full{position:absolute;inset:0;background:var(--a-bg);z-index:6;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swb{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;position:relative}
+.swb[aria-checked="true"]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--a-fg)}
+.gtable{display:flex;flex-direction:column;gap:6px}
+.grow{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:6px;align-items:center}
+.grow input{font:600 .88rem var(--f-ui);color:var(--a-fg);background:var(--a-s1);border:1.5px solid transparent;border-radius:12px;padding:9px 10px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.grow input:focus{outline:none;border-color:var(--a-p);background:var(--a-bg)}
+.ghead{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:6px;font-size:.66rem;font-weight:700;color:var(--a-fg2);letter-spacing:.06em;text-transform:uppercase;padding:0 4px}
+.aseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--a-s1);border-radius:99px;padding:4px;gap:2px}
+.aseg button{border:0;background:none;font:600 .8rem var(--f-ui);color:var(--a-fg2);padding:8px 6px;border-radius:99px;cursor:pointer}
+.aseg button[aria-pressed="true"]{background:var(--a-bg);color:var(--a-fg);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.errbox{background:color-mix(in oklab,var(--a-err) 12%,var(--a-bg));color:var(--a-err);border-radius:14px;padding:10px 12px;font-size:.76rem;font-weight:600}
+.note{font-size:.74rem;color:var(--a-fg2);padding:0 4px}
+.warnchip{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;color:var(--a-fg2)}
+.warnchip::before{content:"";width:6px;height:6px;border-radius:50%;background:#E0A100}
+.bn{font-family:var(--f-bn)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--a-line);font-size:.9rem;font-weight:600}
+.setrow small{display:block;font-size:.72rem;color:var(--a-fg2);font-weight:500}
+.need{font-size:3.6rem}
+</style>
+
+<div class="wrap">
+
+<div class="top">
+  <div class="brandmark"><i></i>CGPA Predictor BD · plan v2</div>
+  <div class="seg" role="group" aria-label="Page theme">
+    <button type="button" data-pt="system" aria-pressed="true">System</button>
+    <button type="button" data-pt="light" aria-pressed="false">Light</button>
+    <button type="button" data-pt="dark" aria-pressed="false">Dark</button>
+  </div>
+</div>
+
+<header class="hero">
+  <span class="eyebrow">Flutter · Material 3 · AdMob</span>
+  <h1>CGPA Predictor BD</h1>
+  <p class="muted">A calm, single-purpose CGPA predictor for Bangladeshi students. UIU is preselected, every listed university can be corrected, any missing one can be added and saved on the phone, and the whole app takes on the selected university's color in light or dark mode.</p>
+  <div class="chips"><span class="chip">Default: UIU</span><span class="chip">University-colored theme</span><span class="chip">Light / Dark / System</span><span class="chip">Custom universities on device</span><span class="chip">English + বাংলা</span></div>
+</header>
+
+<!-- ================= PREVIEW ================= -->
+<section>
+  <span class="eyebrow">Live preview</span>
+  <h2>Try the app</h2>
+  <div class="demo">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <p>Everything in the phone works. It opens the way the app will on first launch: UIU selected and the theme in UIU orange.</p>
+      <ul class="try">
+        <li><div><strong>Switch university.</strong> Tap the university name at the top left. The whole app recolors, including in dark mode, and the grade options change to that university's letters.</div></li>
+        <li><div><strong>Toggle dark mode</strong> with the sun/moon icon, or pick System / Light / Dark under Settings.</div></li>
+        <li><div><strong>Add your own university.</strong> In the list, tap <em>Add custom university</em>. Pick a color, start from a template, edit the grade rows, save. It's stored on the device (in this preview, in your browser).</div></li>
+        <li><div><strong>Fix a listed one.</strong> The pencil next to a university makes an editable copy, so a wrong scale never blocks anyone.</div></li>
+        <li><div><strong>Enter grades without dropdowns.</strong> Grades are one-tap chips, credits are a − / + stepper, and a retake is a switch.</div></li>
+      </ul>
+    </div>
+    <div class="phone" id="phone" role="region" aria-label="Interactive app preview"></div>
+  </div>
+</section>
+
+<!-- ================= DESIGN ================= -->
+<section>
+  <span class="eyebrow">Design direction</span>
+  <h2>Modern and minimal: the rules</h2>
+  <div class="grid">
+    <div class="card"><span class="k">One color</span><p>The university color is the only hue. It fills the result card, the selected grade and the main button. Everything else is a near-neutral grey with a 3–9% tint of that color, so the app feels branded without being loud.</p></div>
+    <div class="card"><span class="k">No lines, no shadows</span><p>Fields, cards and chips are separated by soft fills and spacing, not borders or elevation. A 1.5px ring in the university color appears only on the field you're typing in.</p></div>
+    <div class="card"><span class="k">Fewer taps, no dropdowns</span><p>Grades are chips, credits a stepper, retake a switch, theme a segmented control. The only list picker is the university, and it's a searchable bottom sheet.</p></div>
+    <div class="card"><span class="k">The number is the hero</span><p>The predicted CGPA is 56sp extra-bold with tabular digits and counts to its new value. It's the first thing on screen and the only large text.</p></div>
+  </div>
+
+  <div class="tbl"><table class="spec">
+    <thead><tr><th>Component</th><th>Spec</th><th>Flutter</th></tr></thead>
+    <tbody>
+      <tr><td>Text field</td><td>Label above (12sp, 600), filled <code>surfaceContainerHigh</code>, radius 14, no underline, 1.5px primary border on focus, error border + helper text in red</td><td><code>InputDecorationTheme(filled, OutlineInputBorder(borderSide: none))</code></td></tr>
+      <tr><td>Primary button</td><td>Pill, 50dp tall, full width, primary fill, 15sp 700, scale to 0.98 on press, no elevation</td><td><code>FilledButtonThemeData</code> + <code>StadiumBorder</code></td></tr>
+      <tr><td>Secondary button</td><td>Same shape, neutral fill, regular text color</td><td><code>FilledButton.tonal</code> restyled</td></tr>
+      <tr><td>Grade picker</td><td>Horizontal scrolling chips, 34dp, radius 12; selected = primary fill. Light haptic tick on select</td><td><code>ChoiceChip</code> in a <code>ListView</code>, <code>HapticFeedback.selectionClick</code></td></tr>
+      <tr><td>Credit input</td><td>− value + stepper pill, step 0.5, range 0.5–6</td><td>Custom <code>CreditStepper</code> widget</td></tr>
+      <tr><td>University picker</td><td>Pill in the app bar (color dot + short name) opens a modal bottom sheet: search, list with color dots, custom section, add button</td><td><code>showModalBottomSheet</code> + <code>SearchBar</code></td></tr>
+      <tr><td>Toggles</td><td>Theme mode and retake rule as segmented pills; retake on a course as a compact switch</td><td><code>SegmentedButton</code> (no icons), <code>Switch</code></td></tr>
+      <tr><td>Cards</td><td>Radius 22–28, <code>surfaceContainerLow</code> fill, 12–20 inner padding, no shadow</td><td><code>Card.filled</code></td></tr>
+      <tr><td>Type</td><td>Plus Jakarta Sans (bundled, works offline) for UI; Hind Siliguri for Bangla. Scale 11 / 12 / 14 / 16 / 20 / 56</td><td><code>TextTheme</code> in assets/fonts</td></tr>
+      <tr><td>Spacing</td><td>4 · 8 · 12 · 16 · 24 · 32. Screen padding 16. Gaps between sections 18</td><td><code>AppSpacing</code> constants</td></tr>
+      <tr><td>Motion</td><td>Theme color cross-fades 300ms on university change; CGPA number tweens 400ms; sheets slide up with emphasized easing. All off when "Remove animations" is on</td><td><code>AnimatedTheme</code>, <code>TweenAnimationBuilder</code></td></tr>
+    </tbody>
+  </table></div>
+
+<pre class="code">// app/theme.dart — one function builds both themes from the university color
+ThemeData buildTheme(Color seed, Brightness b) {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: b,
+    dynamicSchemeVariant: DynamicSchemeVariant.fidelity, // keeps UIU orange orange, not pastel
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: 'PlusJakartaSans',
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHigh,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(50), shape: const StadiumBorder(), elevation: 0,
+      textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+    cardTheme: CardThemeData(elevation: 0, color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))),
+    chipTheme: ChipThemeData(side: BorderSide.none, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      showCheckmark: false, selectedColor: scheme.primary),
+  );
+}
+
+// main.dart
+MaterialApp(
+  theme: buildTheme(uni.color, Brightness.light),
+  darkTheme: buildTheme(uni.color, Brightness.dark),
+  themeMode: settings.themeMode,               // system / light / dark, saved in Hive
+  themeAnimationDuration: const Duration(milliseconds: 300),
+)</pre>
+</section>
+
+<!-- ================= COLORS ================= -->
+<section>
+  <span class="eyebrow">University colors</span>
+  <h2>Theme color per university</h2>
+  <p>Each university record has a <code>seedColor</code>. Only BRAC publishes an official hex. The rest were sampled from each university's own website, and two sites (NSU, IUB) block automated access, so those are approximations from the logo. All of them can be changed by the student in the editor, and corrected for everyone through Remote Config.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>University</th><th>Seed</th><th>Source</th></tr></thead>
+    <tbody id="colorRows"></tbody>
+  </table></div>
+</section>
+
+<!-- ================= CUSTOM ================= -->
+<section>
+  <span class="eyebrow">Custom universities</span>
+  <h2>Add or correct a university</h2>
+  <div class="grid">
+    <div class="card"><span class="k">Two entry points</span>
+      <ul><li><strong>Add custom university</strong> at the bottom of the university sheet: empty form.</li>
+      <li><strong>Pencil on any listed university</strong>: the editor opens with its data filled in. Saving creates a local copy marked "Custom"; the original stays in the list.</li></ul></div>
+    <div class="card"><span class="k">The form</span>
+      <ul><li>Full name and short name (shown in the app bar)</li><li>Theme color: 12 swatches plus a hex field</li><li>Start from: UGC, North American 4.0, or Blank</li><li>Retake rule: Replace old grade / Count both</li><li>Grade rows: letter, minimum %, grade point</li></ul></div>
+    <div class="card"><span class="k">Validation</span>
+      <ul><li>Name required, short name ≤ 8 characters</li><li>Every letter filled and unique</li><li>Minimum % strictly descending, last row is 0</li><li>Grade points between 0 and 5, not increasing</li></ul>
+      <p class="muted" style="font-size:.88rem">Errors appear above the Save button in plain words, e.g. "Row 3: minimum must be lower than row 2".</p></div>
+    <div class="card"><span class="k">Storage</span>
+      <p>Saved in a Hive box <code>custom_universities</code> on the phone. Nothing is uploaded. Custom entries can be edited or deleted from Settings, and survive app updates. An optional "Send to developer" button shares the JSON so you can add it to the official list.</p></div>
+  </div>
+<pre class="code">@HiveType(typeId: 1)
+class University {
+  final String id;            // 'uiu' or 'custom_1731492000'
+  final String name, shortName;
+  final int seedColor;        // 0xFFF68B1F
+  final String retakeRule;    // 'replace' | 'countBoth'
+  final List&lt;GradeBand&gt; grades;  // letter, minPercent, point
+  final bool isCustom, verified;
+  final String? basedOn;      // id of the listed university it was copied from
+}
+
+// first launch
+final selectedId = prefs.get('selectedUniversity', defaultValue: 'uiu');</pre>
+</section>
+
+<!-- ================= RESEARCH ================= -->
+<section>
+  <span class="eyebrow">Research (from v1)</span>
+  <h2>Grading schemes in the app</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Scheme</th><th>Used by</th><th>Bands → grade point</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><strong>UIU</strong> (default)</td><td>United International University</td><td class="mono">A 90 4.00 · A- 86 3.67 · B+ 82 3.33 · B 78 3.00 · B- 74 2.67 · C+ 70 2.33 · C 66 2.00 · C- 62 1.67 · D+ 58 1.33 · D 55 1.00 · F</td><td><span class="badge b-warn">Verify</span></td></tr>
+      <tr><td><strong>UGC uniform</strong></td><td>All public, EWU, DIU, UAP, BUBT, most private</td><td class="mono">A+ 80 4.00 · A 75 3.75 · A- 70 3.50 · B+ 65 3.25 · B 60 3.00 · B- 55 2.75 · C+ 50 2.50 · C 45 2.25 · D 40 2.00 · F</td><td><span class="badge b-ok">Official</span></td></tr>
+      <tr><td><strong>NSU</strong></td><td>North South University</td><td class="mono">A 93 4.0 · A- 90 3.7 · B+ 87 3.3 · B 83 3.0 · B- 80 2.7 · C+ 77 2.3 · C 73 2.0 · C- 70 1.7 · D+ 67 1.3 · D 60 1.0 · F</td><td><span class="badge b-warn">Verify</span></td></tr>
+      <tr><td><strong>BRACU</strong></td><td>BRAC University</td><td class="mono">A+ 97 4.0 · A 90 4.0 · A- 85 3.7 · B+ 80 3.3 · B 75 3.0 · B- 70 2.7 · C+ 65 2.3 · C 60 2.0 · C- 57 1.7 · D+ 55 1.3 · D 52 1.0 · D- 50 0.7 · F</td><td><span class="badge b-warn">Verify</span></td></tr>
+      <tr><td><strong>IUB</strong></td><td>Independent University, Bangladesh</td><td class="mono">A 90 4.0 · A- 85 3.7 · B+ 80 3.3 · B 75 3.0 · B- 70 2.7 · C+ 65 2.3 · C 60 2.0 · C- 55 1.7 · D+ 50 1.3 · D 45 1.0 · F</td><td><span class="badge b-warn">Verify</span></td></tr>
+      <tr><td><strong>AIUB v3</strong></td><td>AIUB, from Spring 2016-17</td><td class="mono">A+ 90 4.00 · A 85 3.75 · B+ 80 3.50 · B 75 3.25 · C+ 70 3.00 · C 65 2.75 · D+ 60 2.50 · D 50 2.25 · F</td><td><span class="badge b-ok">Official</span></td></tr>
+    </tbody>
+  </table></div>
+<pre class="code">points₀ = credits₀ × CGPA₀
+new course          points += cr × gp(new)              credits += cr
+retake, replace     points += cr × (gp(new) − gp(old))  credits unchanged
+retake, countBoth   points += cr × gp(new)              credits += cr
+predicted = points / credits
+target    = (goal × (credits₀ + remaining) − points₀) / remaining   (reachable if ≤ top grade point)</pre>
+</section>
+
+<!-- ================= ARCH ================= -->
+<section>
+  <span class="eyebrow">Build</span>
+  <h2>Architecture</h2>
+  <div class="grid">
+    <div class="card"><span class="k">Theme</span><ul><li><code>buildTheme(seed, brightness)</code> from the selected university</li><li>Theme mode (System / Light / Dark) saved on device</li><li>Optional "Use wallpaper colors" via <code>dynamic_color</code>, off by default</li></ul></div>
+    <div class="card"><span class="k">State and data</span><ul><li><code>flutter_riverpod</code></li><li><code>hive_ce</code> boxes: settings, custom_universities, semesters</li><li>Built-in list in <code>assets/grading.json</code>, updatable with Firebase Remote Config</li></ul></div>
+    <div class="card"><span class="k">Ads</span><ul><li><code>google_mobile_ads</code> adaptive banner, styled as a quiet strip above the nav bar</li><li>Interstitial only after saving a semester, max 1 per 3 minutes</li><li>Never shown in the editor or while typing</li><li>UMP consent at first launch</li></ul></div>
+    <div class="card"><span class="k">Bangladesh</span><ul><li>English and Bangla (ARB files)</li><li>Bundled fonts, fully offline</li><li>Split-per-ABI APK under 15 MB</li></ul></div>
+  </div>
+<pre class="code">lib/
+  main.dart
+  app/theme.dart                 buildTheme(seed, brightness), spacing, radii
+  app/router.dart                Predict · Target · Settings
+  core/cgpa_engine.dart          pure math + tests
+  data/models/                   University, GradeBand, Course, Semester
+  data/university_repository.dart  built-in JSON + Remote Config + Hive customs, merged
+  features/predict/              result card, course cards, credit stepper, grade chips
+  features/university_picker/    bottom sheet with search
+  features/university_editor/    form, templates, validation
+  features/target/
+  features/settings/             theme mode, language, manage custom universities
+  ads/ad_service.dart
+  l10n/app_en.arb, app_bn.arb</pre>
+</section>
+
+<section>
+  <span class="eyebrow">Roadmap</span>
+  <h2>Build order</h2>
+  <div class="timeline">
+    <div class="card"><span class="wk">Week 1</span><h3>Foundation</h3><p>Theme system from seed color, components (field, buttons, chips, stepper), grading data, CGPA engine with tests.</p></div>
+    <div class="card"><span class="wk">Week 2</span><h3>Core screens</h3><p>Predict, university sheet, Target, Settings with theme toggle. UIU as default.</p></div>
+    <div class="card"><span class="wk">Week 3</span><h3>Custom universities</h3><p>Editor, templates, validation, Hive storage, edit/delete from Settings, Bangla text.</p></div>
+    <div class="card"><span class="wk">Week 4</span><h3>Ads and release</h3><p>AdMob and consent, Remote Config, Play Store listing, closed test.</p></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- data ---------- */
+const SCH={
+ uiu:[["A",90,4],["A-",86,3.67],["B+",82,3.33],["B",78,3],["B-",74,2.67],["C+",70,2.33],["C",66,2],["C-",62,1.67],["D+",58,1.33],["D",55,1],["F",0,0]],
+ ugc:[["A+",80,4],["A",75,3.75],["A-",70,3.5],["B+",65,3.25],["B",60,3],["B-",55,2.75],["C+",50,2.5],["C",45,2.25],["D",40,2],["F",0,0]],
+ nsu:[["A",93,4],["A-",90,3.7],["B+",87,3.3],["B",83,3],["B-",80,2.7],["C+",77,2.3],["C",73,2],["C-",70,1.7],["D+",67,1.3],["D",60,1],["F",0,0]],
+ bracu:[["A+",97,4],["A",90,4],["A-",85,3.7],["B+",80,3.3],["B",75,3],["B-",70,2.7],["C+",65,2.3],["C",60,2],["C-",57,1.7],["D+",55,1.3],["D",52,1],["D-",50,.7],["F",0,0]],
+ iub:[["A",90,4],["A-",85,3.7],["B+",80,3.3],["B",75,3],["B-",70,2.7],["C+",65,2.3],["C",60,2],["C-",55,1.7],["D+",50,1.3],["D",45,1],["F",0,0]],
+ aiub:[["A+",90,4],["A",85,3.75],["B+",80,3.5],["B",75,3.25],["C+",70,3],["C",65,2.75],["D+",60,2.5],["D",50,2.25],["F",0,0]],
+ na:[["A",93,4],["A-",90,3.7],["B+",87,3.3],["B",83,3],["B-",80,2.7],["C+",77,2.3],["C",73,2],["C-",70,1.7],["D+",67,1.3],["D",60,1],["F",0,0]],
+ blank:[["A",80,4],["F",0,0]]
+};
+const BUILTIN=[
+ {id:"uiu",short:"UIU",name:"United International University",sch:"uiu",color:"#F68B1F",src:"Sampled from uiu.ac.bd",ok:false},
+ {id:"bracu",short:"BRACU",name:"BRAC University",sch:"bracu",color:"#253494",src:"Official (bracu.ac.bd)",ok:false},
+ {id:"ewu",short:"EWU",name:"East West University",sch:"ugc",color:"#307AD5",src:"Sampled from ewubd.edu",ok:true},
+ {id:"nsu",short:"NSU",name:"North South University",sch:"nsu",color:"#1F3C88",src:"Approximate, from logo",ok:false},
+ {id:"aiub",short:"AIUB",name:"American International University-Bangladesh",sch:"aiub",color:"#0D62BD",src:"Sampled from aiub.edu",ok:true},
+ {id:"diu",short:"DIU",name:"Daffodil International University",sch:"ugc",color:"#034EA2",src:"Sampled from daffodilvarsity.edu.bd",ok:true},
+ {id:"iub",short:"IUB",name:"Independent University, Bangladesh",sch:"iub",color:"#00587A",src:"Approximate, from logo",ok:false},
+ {id:"du",short:"DU",name:"University of Dhaka",sch:"ugc",color:"#002147",src:"Sampled from du.ac.bd",ok:true},
+ {id:"buet",short:"BUET",name:"Bangladesh University of Engineering & Technology",sch:"ugc",color:"#A3122E",src:"Approximate, from logo",ok:true},
+ {id:"nu",short:"NU",name:"National University",sch:"ugc",color:"#0B7A4B",src:"Approximate, from logo",ok:true}
+];
+const SWATCHES=["#F68B1F","#E53935","#D81B60","#8E24AA","#5E35B1","#253494","#1E88E5","#00838F","#00897B","#2E7D32","#7CB342","#6D4C41"];
+const LS="cgpa.custom.v1";
+let custom=[];try{custom=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){custom=[]}
+const saveCustom=()=>{try{localStorage.setItem(LS,JSON.stringify(custom))}catch(e){}};
+const allUnis=()=>[...BUILTIN,...custom];
+const uniById=id=>allUnis().find(u=>u.id===id)||BUILTIN[0];
+const gradesOf=u=>u.grades||SCH[u.sch];
+
+/* ---------- state ---------- */
+const st={uni:"uiu",mode:"system",tab:"predict",cr:60,cg:3.45,goal:3.6,rem:30,
+  courses:[{n:"Data Structures",c:3,g:"A-",r:false,o:"F"},{n:"DS Lab",c:1,g:"A",r:false,o:"F"},{n:"Discrete Math",c:3,g:"B+",r:true,o:"C"}],
+  sheet:false,q:"",editor:null};
+
+/* ---------- color helpers ---------- */
+const hex2rgb=h=>{h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const rgb2hex=a=>"#"+a.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+const mix=(a,b,t)=>rgb2hex(hex2rgb(a).map((v,i)=>v+(hex2rgb(b)[i]-v)*t));
+const lum=h=>{const c=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const onColor=h=>lum(h)>.32?"#15161A":"#FFFFFF";
+const validHex=h=>/^#?[0-9a-fA-F]{6}$/.test(h||"");
+function applySeed(seed){
+  const pL=seed, pD=lum(seed)<.18?mix(seed,"#ffffff",.42):seed;
+  const r=document.documentElement.style;r.setProperty("--seed",seed);
+  const p=$("phone").style;p.setProperty("--pL",pL);p.setProperty("--onpL",onColor(pL));p.setProperty("--pD",pD);p.setProperty("--onpD",onColor(pD));
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- icons ---------- */
+const I={
+ chev:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+ sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+ calc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>',
+ flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+ trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+
+/* ---------- theme ---------- */
+const mqDark=window.matchMedia("(prefers-color-scheme: dark)");
+function pageDark(){const t=document.documentElement.dataset.theme;return t?t==="dark":mqDark.matches}
+function phoneDark(){return st.mode==="system"?pageDark():st.mode==="dark"}
+
+/* ---------- calc ---------- */
+function compute(){
+  const u=uniById(st.uni),gs=gradesOf(u),gp=l=>{const f=gs.find(x=>x[0]===l);return f?f[2]:0};
+  const C0=+st.cr||0,G0=+st.cg||0;let P=C0*G0,C=C0,tp=0,tc=0;const rule=u.retake||"replace";
+  st.courses.forEach(c=>{const cr=+c.c||0,g=gp(c.g);tp+=cr*g;tc+=cr;
+    if(c.r&&rule==="replace")P+=cr*(g-gp(c.o));else{P+=cr*g;C+=cr}});
+  return{pred:C?P/C:0,G0,term:tc?tp/tc:0,tc,C,max:Math.max(...gs.map(x=>x[2])),C0,P0:C0*G0};
+}
+
+/* ---------- render ---------- */
+function render(){
+  const ph=$("phone"),u=uniById(st.uni),gs=gradesOf(u);
+  applySeed(u.color);ph.classList.toggle("dark",phoneDark());
+  st.courses.forEach(c=>{if(!gs.find(x=>x[0]===c.g))c.g=gs[0][0];if(!gs.find(x=>x[0]===c.o))c.o=gs[gs.length-1][0]});
+  const k=compute();
+  let body="";
+  if(st.tab==="predict"){
+    const d=k.pred-k.G0;
+    body=`<div class="res"><span class="lbl">Predicted CGPA</span><span class="big" id="bigNum">${k.pred.toFixed(2)}</span>
+      <div class="sub"><b>${d>=0?"+":"−"}${Math.abs(d).toFixed(2)}</b><b>Term ${k.term.toFixed(2)}</b><b>${k.C} credits</b></div>
+      <div class="track"><i style="width:${Math.min(100,k.pred/k.max*100)}%"></i></div></div>
+    <div class="sec"><div class="sec-h"><span>Where you stand</span></div>
+      <div class="two"><div class="tf"><label for="f-cr">Credits completed</label><input id="f-cr" inputmode="decimal" value="${st.cr}"></div>
+      <div class="tf"><label for="f-cg">Current CGPA</label><input id="f-cg" inputmode="decimal" value="${st.cg}" class="${+st.cg>k.max||+st.cg<0?"err":""}"><span class="hint" id="cgHint">${+st.cg>k.max?"Max is "+k.max.toFixed(2):""}</span></div></div></div>
+    <div class="sec"><div class="sec-h"><span>This semester</span><span>${k.tc} cr</span></div>
+      ${st.courses.map((c,i)=>`<div class="cc">
+        <div class="cc-top"><input class="cc-name" data-i="${i}" data-k="n" value="${esc(c.n)}" aria-label="Course name">
+          <div class="step" aria-label="Credits"><button type="button" data-step="-0.5" data-i="${i}" aria-label="Fewer credits">−</button><span>${(+c.c).toFixed(1)} cr</span><button type="button" data-step="0.5" data-i="${i}" aria-label="More credits">+</button></div>
+          <button class="x" type="button" data-del="${i}" aria-label="Remove course">${I.x}</button></div>
+        <div class="gr" role="radiogroup" aria-label="Expected grade">${gs.map(([l])=>`<button type="button" class="g" role="radio" aria-checked="${l===c.g}" data-i="${i}" data-g="${l}">${l}</button>`).join("")}</div>
+        <div class="cc-foot"><button type="button" class="tog" aria-pressed="${c.r}" data-ret="${i}"><i></i>Retake</button>
+          ${c.r?`<span class="note" style="padding:0;flex:none">was</span><div class="gr">${gs.map(([l])=>`<button type="button" class="g sm" role="radio" aria-checked="${l===c.o}" data-i="${i}" data-o="${l}">${l}</button>`).join("")}</div>`:""}</div>
+      </div>`).join("")}
+      <button class="btn soft" type="button" id="addC">${I.plus}Add course</button>
+      ${u.ok?"":`<span class="warnchip">${esc(u.short)} scale not yet confirmed. Tap the pencil in the list to adjust it.</span>`}
+    </div>`;
+  } else if(st.tab==="target"){
+    const R=+st.rem||0,need=R>0?(st.goal*(k.C0+R)-k.P0)/R:0,ok=need<=k.max;
+    body=`<div class="res"><span class="lbl">Average you need</span><span class="big">${need<=0?"Done":need.toFixed(2)}</span>
+      <div class="sub"><b>${ok?(need<=0?"Already above goal":"over "+R+" credits"):"Not reachable, top is "+k.max.toFixed(2)}</b></div>
+      <div class="track"><i style="width:${Math.max(0,Math.min(100,need/k.max*100))}%"></i></div></div>
+      <div class="two"><div class="tf"><label for="f-goal">Target CGPA</label><input id="f-goal" inputmode="decimal" value="${st.goal}"></div>
+      <div class="tf"><label for="f-rem">Credits left</label><input id="f-rem" inputmode="decimal" value="${st.rem}"></div></div>
+      <p class="note">Starts from ${k.C0} credits at ${k.G0.toFixed(2)}, entered on Predict.</p>`;
+  } else {
+    body=`<div>
+      <div class="setrow"><div>Theme<small>Light, dark or follow the phone</small></div></div>
+      <div class="aseg" role="group" aria-label="Theme mode">${["system","light","dark"].map(m=>`<button type="button" data-mode="${m}" aria-pressed="${st.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div>
+      <div class="setrow"><div>University color<small>Theme follows ${esc(u.short)}</small></div><button type="button" class="tog" aria-pressed="true" tabindex="-1"><i></i></button></div>
+      <div class="setrow"><div>Language<small>English · <span class="bn">বাংলা</span></small></div></div>
+      <div class="setrow"><div>University<small>${esc(u.name)}</small></div><button class="btn ghost" type="button" data-open="1">Change</button></div>
+      <div class="setrow" style="border:0"><div>Custom universities<small>${custom.length} saved on this device</small></div></div>
+      ${custom.map(c=>`<div class="urow" style="cursor:default"><span class="dot" style="background:${c.color}">${esc(c.short.slice(0,4))}</span><span class="nm"><b>${esc(c.name)}</b><small>Custom</small></span>
+        <button class="row-ic" type="button" data-edit="${c.id}" aria-label="Edit">${I.pen}</button><button class="row-ic" type="button" data-rm="${c.id}" aria-label="Delete">${I.trash}</button></div>`).join("")}
+    </div>`;
+  }
+  const titles={predict:"",target:"Target",settings:"Settings"};
+  ph.innerHTML=`<div class="ph-status"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="ph-bar">${st.tab==="predict"?`<button class="uni-pill" type="button" data-open="1"><span class="dot"></span><span>${esc(u.short)}</span>${I.chev}</button>`:`<span class="ph-title">${titles[st.tab]}</span>`}
+     <button class="ic" type="button" id="modeBtn" aria-label="Toggle dark mode">${phoneDark()?I.sun:I.moon}</button></div>
+   <div class="screen" id="scr">${body}</div>
+   <div class="ad">ADAPTIVE BANNER AD</div>
+   <nav class="nav">${[["predict","Predict",I.calc],["target","Target",I.flag],["settings","Settings",I.gear]].map(([t,l,ic])=>`<button type="button" data-tab="${t}" ${st.tab===t?'aria-current="page"':""}><i>${ic}</i>${l}</button>`).join("")}</nav>
+   ${st.sheet?sheetHTML():""}${st.editor?editorHTML():""}`;
+  renderColorTable();
+}
+
+function sheetHTML(){
+  const q=st.q.toLowerCase(),f=u=>!q||u.name.toLowerCase().includes(q)||u.short.toLowerCase().includes(q);
+  const row=u=>`<div class="urow" role="option" aria-selected="${u.id===st.uni}" data-pick="${u.id}" tabindex="0"><span class="dot" style="background:${u.color};color:${onColor(u.color)}">${esc(u.short.slice(0,4))}</span>
+    <span class="nm"><b>${esc(u.name)}</b><small>${u.grades?"Custom":(u.sch==="ugc"?"UGC uniform":esc(u.short)+" scale")}${u.ok||u.grades?"":" · unverified"}</small></span>
+    <button class="row-ic" type="button" data-edit="${u.id}" aria-label="Edit ${esc(u.short)}">${I.pen}</button></div>`;
+  const b=BUILTIN.filter(f),c=custom.filter(f);
+  return `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-label="Choose university">
+    <div class="grab"></div>
+    <div class="search">${I.search}<input id="q" placeholder="Search universities" value="${esc(st.q)}" aria-label="Search universities"></div>
+    <div class="list" role="listbox">${c.length?`<div class="listh">Your custom</div>${c.map(row).join("")}`:""}<div class="listh">All universities</div>${b.map(row).join("")||'<p class="note">No match. Add it as a custom university.</p>'}</div>
+    <button class="btn fill" type="button" id="newU">${I.plus}Add custom university</button></div></div>`;
+}
+
+function editorHTML(){
+  const e=st.editor;
+  return `<div class="full" role="dialog" aria-label="University editor">
+    <div class="ph-status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="ph-bar"><button class="ic" type="button" id="edBack" aria-label="Close">${I.back}</button><span class="ph-title" style="flex:1">${e.id?"Edit university":"New university"}</span></div>
+    <div class="screen">
+      <div class="tf"><label for="e-name">Full name</label><input id="e-name" data-e="name" value="${esc(e.name)}" placeholder="e.g. Green University of Bangladesh"></div>
+      <div class="tf"><label for="e-short">Short name</label><input id="e-short" data-e="short" value="${esc(e.short)}" maxlength="8" placeholder="e.g. GUB"></div>
+      <div class="sec"><div class="sec-h"><span>Theme color</span></div>
+        <div class="swatches" role="radiogroup" aria-label="Theme color">${SWATCHES.map(s=>`<button type="button" class="swb" role="radio" aria-checked="${s.toLowerCase()===e.color.toLowerCase()}" data-sw="${s}" style="background:${s}" aria-label="${s}"></button>`).join("")}</div>
+        <div class="tf"><label for="e-hex">Or hex code</label><input id="e-hex" data-e="color" value="${esc(e.color)}" maxlength="7"></div></div>
+      ${e.basedOn?"":`<div class="sec"><div class="sec-h"><span>Start from</span></div><div class="aseg">${[["ugc","UGC"],["na","4.0 US-style"],["blank","Blank"]].map(([k,l])=>`<button type="button" data-tpl="${k}" aria-pressed="${e.tpl===k}">${l}</button>`).join("")}</div></div>`}
+      <div class="sec"><div class="sec-h"><span>Retake rule</span></div><div class="aseg">${[["replace","Replace old grade"],["countBoth","Count both"]].map(([k,l])=>`<button type="button" data-rr="${k}" aria-pressed="${e.retake===k}">${l}</button>`).join("")}</div></div>
+      <div class="sec"><div class="sec-h"><span>Grades</span><span>${e.grades.length} rows</span></div>
+        <div class="ghead"><span>Letter</span><span>Min %</span><span>Point</span><span></span></div>
+        <div class="gtable">${e.grades.map((g,i)=>`<div class="grow"><input data-gi="${i}" data-gk="0" value="${esc(g[0])}" aria-label="Letter row ${i+1}"><input data-gi="${i}" data-gk="1" value="${g[1]}" inputmode="decimal" aria-label="Minimum percent row ${i+1}"><input data-gi="${i}" data-gk="2" value="${g[2]}" inputmode="decimal" aria-label="Grade point row ${i+1}"><button class="x" type="button" data-grm="${i}" aria-label="Remove row">${I.x}</button></div>`).join("")}</div>
+        <button class="btn ghost" type="button" id="addG" style="align-self:flex-start">${I.plus}Add grade</button></div>
+      <div id="edErr"></div>
+      <button class="btn fill" type="button" id="edSave">Save to this device</button>
+      ${e.id&&e.id.startsWith("custom_")?`<button class="btn soft" type="button" id="edDel">Delete</button>`:""}
+    </div></div>`;
+}
+
+function validate(e){
+  const er=[];if(!e.name.trim())er.push("Add the university's full name.");
+  if(!e.short.trim())er.push("Add a short name.");if(!validHex(e.color))er.push("Color must be a 6-digit hex like #F68B1F.");
+  const seen=new Set();
+  e.grades.forEach((g,i)=>{const l=String(g[0]).trim();if(!l)er.push(`Row ${i+1}: letter is empty.`);else if(seen.has(l))er.push(`Row ${i+1}: "${l}" is used twice.`);seen.add(l);
+    if(isNaN(+g[1])||g[1]==="")er.push(`Row ${i+1}: minimum % must be a number.`);
+    if(isNaN(+g[2])||+g[2]<0||+g[2]>5||g[2]==="")er.push(`Row ${i+1}: point must be 0 to 5.`);
+    if(i>0&&+g[1]>=+e.grades[i-1][1])er.push(`Row ${i+1}: minimum must be lower than row ${i}.`);
+    if(i>0&&+g[2]>+e.grades[i-1][2])er.push(`Row ${i+1}: point can't be higher than row ${i}.`);});
+  if(e.grades.length<2)er.push("Add at least two grades.");
+  else if(+e.grades[e.grades.length-1][1]!==0)er.push("Last row's minimum should be 0 (the failing grade).");
+  return er;
+}
+
+function renderColorTable(){
+  $("colorRows").innerHTML=BUILTIN.map(u=>`<tr><td><strong>${u.short}</strong> <span class="muted">${u.name}</span>${u.id==="uiu"?' <span class="badge b-ok">default</span>':""}</td><td class="mono"><span class="sw" style="background:${u.color}"></span>${u.color}</td><td>${/Official|Sampled/.test(u.src)?`<span class="badge b-ok">${u.src.split(" ")[0]}</span>`:`<span class="badge b-warn">Approximate</span>`} <span class="muted" style="font-size:.82rem">${u.src.replace(/^(Official|Sampled from|Approximate,)\s*/,"")}</span></td></tr>`).join("");
+}
+
+/* ---------- events (delegated on phone) ---------- */
+const ph=$("phone");
+ph.addEventListener("click",ev=>{
+  const t=ev.target.closest("button,[data-pick],[data-close]");if(!t)return;const d=t.dataset;
+  if(d.close&&ev.target===t){st.sheet=false;return render()}
+  if(d.open){st.sheet=true;st.q="";return render()}
+  if(t.id==="modeBtn"){st.mode=phoneDark()?"light":"dark";return render()}
+  if(d.tab){st.tab=d.tab;return render()}
+  if(d.mode){st.mode=d.mode;return render()}
+  if(d.edit){ev.stopPropagation();const u=uniById(d.edit);
+    st.editor={id:u.grades?u.id:null,basedOn:u.grades?u.basedOn:u.id,name:u.grades?u.name:u.name+" (custom)",short:u.short,color:u.color,retake:u.retake||"replace",tpl:null,grades:gradesOf(u).map(g=>[...g])};
+    st.sheet=false;return render()}
+  if(d.pick){st.uni=d.pick;st.sheet=false;return render()}
+  if(t.id==="newU"){st.editor={id:null,basedOn:null,name:"",short:"",color:"#00897B",retake:"replace",tpl:"ugc",grades:SCH.ugc.map(g=>[...g])};st.sheet=false;return render()}
+  if(d.g!==undefined){st.courses[d.i].g=d.g;return render()}
+  if(d.o!==undefined){st.courses[d.i].o=d.o;return render()}
+  if(d.ret!==undefined){const c=st.courses[d.ret];c.r=!c.r;return render()}
+  if(d.step){const c=st.courses[d.i];c.c=Math.min(6,Math.max(.5,+c.c+ +d.step));return render()}
+  if(d.del!==undefined){st.courses.splice(+d.del,1);return render()}
+  if(t.id==="addC"){st.courses.push({n:"Course "+(st.courses.length+1),c:3,g:gradesOf(uniById(st.uni))[0][0],r:false,o:"F"});return render()}
+  if(d.rm){custom=custom.filter(c=>c.id!==d.rm);saveCustom();if(st.uni===d.rm)st.uni="uiu";return render()}
+  // editor
+  const e=st.editor;if(!e)return;
+  if(t.id==="edBack"){st.editor=null;return render()}
+  if(d.sw){e.color=d.sw;return render()}
+  if(d.tpl){e.tpl=d.tpl;e.grades=SCH[d.tpl].map(g=>[...g]);return render()}
+  if(d.rr){e.retake=d.rr;return render()}
+  if(d.grm!==undefined){e.grades.splice(+d.grm,1);return render()}
+  if(t.id==="addG"){const last=e.grades[e.grades.length-1];e.grades.splice(Math.max(0,e.grades.length-1),0,["",last?+last[1]+5:50,last?+last[2]+.5:1]);return render()}
+  if(t.id==="edDel"){custom=custom.filter(c=>c.id!==e.id);saveCustom();if(st.uni===e.id)st.uni="uiu";st.editor=null;return render()}
+  if(t.id==="edSave"){const er=validate(e);
+    if(er.length){$("edErr").innerHTML=`<div class="errbox">${er.slice(0,3).map(esc).join("<br>")}</div>`;return}
+    const rec={id:e.id||"custom_"+Date.now(),short:e.short.trim(),name:e.name.trim(),color:(e.color[0]==="#"?e.color:"#"+e.color).toUpperCase(),retake:e.retake,basedOn:e.basedOn,
+      grades:e.grades.map(g=>[String(g[0]).trim(),+g[1],+g[2]]),ok:true};
+    const ix=custom.findIndex(c=>c.id===rec.id);if(ix>=0)custom[ix]=rec;else custom.push(rec);saveCustom();
+    st.uni=rec.id;st.editor=null;st.tab="predict";return render()}
+});
+ph.addEventListener("keydown",ev=>{const r=ev.target.closest("[data-pick]");if(r&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();st.uni=r.dataset.pick;st.sheet=false;render()}});
+ph.addEventListener("input",ev=>{
+  const t=ev.target,d=t.dataset;
+  if(t.id==="q"){st.q=t.value;const pos=t.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos);return}
+  if(d.k==="n"){st.courses[d.i].n=t.value;return}
+  if(d.e){st.editor[d.e]=t.value;if(d.e==="color"&&validHex(t.value)){/* live swatch preview */}return}
+  if(d.gi!==undefined){st.editor.grades[d.gi][d.gk]=t.value;return}
+  const map={"f-cr":"cr","f-cg":"cg","f-goal":"goal","f-rem":"rem"};
+  if(map[t.id]){st[map[t.id]]=t.value;softUpdate(t.id)}
+});
+// update numbers without rebuilding inputs, so typing isn't interrupted
+function softUpdate(id){
+  const k=compute(),scr=$("scr");if(!scr)return;
+  if(st.tab==="predict"){const d=k.pred-k.G0;scr.querySelector(".big").textContent=k.pred.toFixed(2);
+    const b=scr.querySelectorAll(".sub b");b[0].textContent=(d>=0?"+":"−")+Math.abs(d).toFixed(2);b[2].textContent=k.C+" credits";
+    scr.querySelector(".track i").style.width=Math.min(100,k.pred/k.max*100)+"%";
+    const cg=$("f-cg");const bad=+st.cg>k.max||+st.cg<0;cg.classList.toggle("err",bad);$("cgHint").textContent=+st.cg>k.max?"Max is "+k.max.toFixed(2):"";}
+  else{const R=+st.rem||0,need=R>0?(st.goal*(k.C0+R)-k.P0)/R:0;scr.querySelector(".big").textContent=need<=0?"Done":need.toFixed(2);
+    scr.querySelector(".sub b").textContent=need<=k.max?(need<=0?"Already above goal":"over "+R+" credits"):"Not reachable, top is "+k.max.toFixed(2);
+    scr.querySelector(".track i").style.width=Math.max(0,Math.min(100,need/k.max*100))+"%";}
+}
+ph.addEventListener("change",ev=>{if(ev.target.dataset.e==="color"&&st.editor)render()});
+
+/* ---------- page theme toggle ---------- */
+function setPageTheme(m){
+  if(m==="system")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;
+  document.querySelectorAll("[data-pt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pt===m));
+  try{localStorage.setItem("cgpa.pageTheme",m)}catch(e){}
+  render();
+}
+document.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>setPageTheme(b.dataset.pt)));
+mqDark.addEventListener("change",render);
+let pt="system";try{pt=localStorage.getItem("cgpa.pageTheme")||"system"}catch(e){}
+setPageTheme(pt);
+</script>
